@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://foamiesclub.com/</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://foamiesclub.com/"/>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://foamiesclub.com/fr/</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://foamiesclub.com/"/>
@@ -123,6 +123,22 @@
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://foamiesclub.com/blog/beginners/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://foamiesclub.com/fr/blog/debuter/"/>
+  </url>
+  <url>
+    <loc>https://foamiesclub.com/blog/surfing-canary-islands-winter/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foamiesclub.com/blog/surfing-canary-islands-winter/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foamiesclub.com/fr/blog/surf-canaries-hiver/"/>
+  </url>
+  <url>
+    <loc>https://foamiesclub.com/fr/blog/surf-canaries-hiver/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foamiesclub.com/blog/surfing-canary-islands-winter/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foamiesclub.com/fr/blog/surf-canaries-hiver/"/>
   </url>
   <url>
     <loc>https://foamiesclub.com/blog/what-size-surfboard-beginner/</loc>
