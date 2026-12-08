@@ -314,7 +314,7 @@ article{font-size:18px}article h2{font-size:28px}article table{font-size:14px;mi
 // The site's header: logo, the home page's sections, blog marked as the
 // current one, the EN/FR switch to this same page in the other language, the
 // app button, and the burger menu on phones (with the home page's script).
-function header(lang, alternates) {
+function header(lang, alternates, current = "blog") {
   const t = T[lang];
   const other = lang === "fr" ? "en" : "fr";
   const links = [["features", t.navFeatures], ["pros", t.navPros], ["founders", t.navFounders], ["blog", "blog"], ["faq", "faq"]];
@@ -328,13 +328,13 @@ function header(lang, alternates) {
     <div class="bar">
       <a href="${t.home}"><img width="600" height="207" src="/assets/logo.png" alt="Foamies"></a>
       <nav class="hnav">
-        <span class="htext">${links.map(([k, l]) => `<a href="${href(k)}"${k === "blog" ? ' class="cur" aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</span>
+        <span class="htext">${links.map(([k, l]) => `<a href="${href(k)}"${k === current ? ' class="cur" aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</span>
         <span class="hdiv" aria-hidden="true"></span><span class="hlang">${langs}</span><a class="hcta" href="/app/">${esc(t.navApp)}</a>
         <button type="button" class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
       </nav>
     </div>
     <div id="fm-menu" hidden class="mmenu"><div class="in">
-      ${links.map(([k, l]) => `<a class="ml${k === "blog" ? " cur" : ""}" href="${href(k)}">${esc(l)}</a>`).join("\n      ")}
+      ${links.map(([k, l]) => `<a class="ml${k === current ? " cur" : ""}" href="${href(k)}">${esc(l)}</a>`).join("\n      ")}
       <a class="mcta" href="/app/">${esc(t.navApp)}</a>
     </div></div>
   </header>
@@ -346,7 +346,7 @@ function header(lang, alternates) {
   </script>`;
 }
 
-function page({ lang, title, description, canonical, alternates, ogImage, ogType, jsonLd, body, noindex }) {
+function page({ lang, title, description, canonical, alternates, ogImage, ogType, jsonLd, body, noindex, current = "blog", extraCss = "", script = "" }) {
   const t = T[lang];
   const alt = alternates
     ? `<link rel="alternate" hreflang="en" href="${alternates.en}">
@@ -373,11 +373,11 @@ function page({ lang, title, description, canonical, alternates, ogImage, ogType
   <meta property="og:image" content="${ogImage}">
   <meta name="twitter:card" content="summary_large_image">
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
-  <style>${CSS}</style>
+  <style>${CSS}${extraCss}</style>
   <script src="/assets/consent.js" defer></script>
 </head>
 <body>
-  ${header(lang, alternates)}
+  ${header(lang, alternates, current)}
   <main>
 ${body}
   </main>
@@ -388,6 +388,7 @@ ${body}
       <span><a href="${t.blog}">Blog</a> · <a href="${t.blog}rss.xml">${t.rss}</a> · <a href="${lang === "fr" ? "/fr/terms" : "/terms"}">${esc(t.terms)}</a> · <a href="${t.home}">${esc(t.homeLink)}</a></span>
     </div>
   </footer>
+${script}
 </body>
 </html>
 `;
@@ -810,3 +811,250 @@ if (posts.length) {
 write("sitemap.xml", sm);
 
 console.log(`blog: ${posts.length} article(s) → ${OUT}`);
+
+// =============================================================================
+// ---- pro listings: foamiesclub.com/pro/<slug>/ and /fr/pro/<slug>/ ----------
+// =============================================================================
+// One page per published listing of the pro directory (phase97 in the app
+// repo), built from pro_public / events_public_for_pro — the same functions
+// the site may call without an account, which only ever return visible
+// listings. The content is plain HTML, like the blog; the only script counts
+// a view and the clicks on the pro's own links (track_pro, source « site », or
+// « share_link » when the link was shared from the pro space with ?src=share).
+// Rebuilt from scratch each time: a hidden listing disappears the next morning.
+// The listing's description and services are written in English in the app,
+// so they stay in English on the French page too.
+
+const TRADES = {
+  coach: { en: "Surf school / coach", fr: "École / coach", bg: "#D4F4FB", fg: "#0D3D47" },
+  camp: { en: "Surf camp", fr: "Surfcamp", bg: "#FFF3CC", fg: "#A07000" },
+  photo: { en: "Photographer", fr: "Photographe", bg: "#F7D6F1", fg: "#8A2A72" },
+  shop: { en: "Shop / rental", fr: "Shop / location", bg: "#FDE6DC", fg: "#B83505" },
+  shaper: { en: "Shaper / repair", fr: "Shaper / réparation", bg: "#E2E8F0", fg: "#0D3D47" },
+  artisan: { en: "Maker", fr: "Artisan", bg: "#F4F6F6", fg: "#3B5E66" },
+};
+const TRADE_ALIASES = {
+  coach: "coach", school: "coach", camp: "camp", surfcamp: "camp", photographer: "photo", photo: "photo",
+  shop: "shop", rental: "shop", shaper: "shaper", repair: "shaper", artisan: "artisan",
+};
+const tradeKey = (tag) => TRADE_ALIASES[String(tag ?? "").trim().toLowerCase()] ?? "artisan";
+
+const PT = {
+  en: {
+    pro: "/pro/", eyebrow: "On Foamies Club", founding: "Founding pro", about: "About", spots: "Where",
+    dates: "Upcoming dates", offer: "Foamies Club offer", offerCode: "The code is in the Foamies Club app",
+    book: "Book on", visit: "Visit", directions: "Directions", instagram: "Instagram",
+    allDay: "All day", appTitle: "Message them from the app",
+    appText: "Foamies Club is the app to find surf buddies, log your sessions and meet the pros of your spot.",
+    appButton: "Download the app", description: (p, t) => `${p.name}, ${t} in ${p.city ?? "Foamies Club"}. ${p.description ?? ""}`,
+  },
+  fr: {
+    pro: "/fr/pro/", eyebrow: "Sur Foamies Club", founding: "Founding pro", about: "À propos", spots: "Où",
+    dates: "Prochaines dates", offer: "Offre Foamies Club", offerCode: "Le code est dans l'app Foamies Club",
+    book: "Réserver sur", visit: "Voir", directions: "Itinéraire", instagram: "Instagram",
+    allDay: "Toute la journée", appTitle: "Écris-lui depuis l'app",
+    appText: "Foamies Club, c'est l'app pour trouver des partenaires de surf, noter tes sessions et rencontrer les pros de ton spot.",
+    appButton: "Télécharger l'app", description: (p, t) => `${p.name}, ${t.toLowerCase()} à ${p.city ?? "Foamies Club"}. ${p.description ?? ""}`,
+  },
+};
+
+const PRO_CSS = `
+.phero{position:relative;overflow:hidden;background:linear-gradient(160deg,#092530 0%,#134656 55%,#2C7A8E 100%);color:#fff;border-radius:0 0 32px 32px;padding:44px 0 40px}
+.phero .wm{position:absolute;right:-60px;top:-30px;width:420px;opacity:.08;transform:rotate(-12deg);pointer-events:none}
+.phero .in{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center}
+.plogo{width:120px;height:120px;border-radius:30px;background:#fff;display:grid;place-items:center;overflow:hidden;font:400 40px 'Fjalla One',sans-serif;letter-spacing:.04em}
+.plogo img{width:100%;height:100%;object-fit:cover}
+.peye{font:400 14px 'Fjalla One',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#FFCB47}
+.phero h1{font:400 48px/1.05 'Fjalla One',sans-serif;color:#fff;margin:6px 0 12px}
+.ppills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ppill{border-radius:12px;padding:4px 11px;font:700 14px 'Quicksand',sans-serif}
+.pfound{background:rgba(255,255,255,.14);color:#FFCB47;font:400 13px 'Fjalla One',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pcity{font:600 16px 'Quicksand';opacity:.85}
+.pacts{position:relative;display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.pbtn{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border-radius:16px;font:700 16px 'Quicksand',sans-serif}
+.pbtn.main{background:#E8450A;color:#fff}.pbtn.main:hover{background:#B83505;color:#fff}
+.pbtn.ghost{border:1.5px solid rgba(255,255,255,.4);color:#fff}.pbtn.ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+.pbody{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;margin-top:34px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:22px}
+.pcard{background:#fff;border-radius:22px;padding:24px 26px;box-shadow:0 1px 0 #E6DED0}
+.pcard h2{display:flex;align-items:center;gap:10px;font:700 22px 'Quicksand',sans-serif;color:#08403c;margin-bottom:12px}
+.pcard h2 img{width:24px}
+.pcard p{color:#3B5E66;font-size:17px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pchip{background:#D4F4FB;color:#0D3D47;border-radius:14px;padding:6px 12px;font:700 14px 'Quicksand'}
+.pchip.pspot{background:#08403c;color:#fff}
+.poffer{position:relative;overflow:hidden;border:1.5px solid #F5C6B2;display:flex;gap:14px;align-items:center}
+.poffer img{width:34px}.poffer .k{font:400 12px 'Fjalla One';letter-spacing:.1em;text-transform:uppercase;color:#E8450A}
+.poffer .v{font:700 18px 'Quicksand';color:#08403c}.poffer .h{font:600 14px 'Quicksand';color:#5b7470}
+.pdate{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #F1EBE0}.pdate:first-of-type{border-top:0}
+.pdb{width:56px;flex:none;text-align:center;display:flex;flex-direction:column;font-family:'Fjalla One',sans-serif}
+.pdb .a{font-size:12px;color:#E8450A;letter-spacing:.06em}.pdb .d{font-size:28px;line-height:1;color:#08403c}.pdb .m{font-size:12px;color:#5b7470;letter-spacing:.06em}
+.pdate .t{font:700 16px 'Quicksand';color:#08403c}.pdate .s{font:600 14px 'Quicksand';color:#5b7470}
+@media(max-width:900px){.pbody{grid-template-columns:1fr}.phero .in{grid-template-columns:1fr}.plogo{width:92px;height:92px;border-radius:24px;font-size:30px}.phero h1{font-size:38px}.pbtn{flex:1 1 auto;justify-content:center}}
+`;
+
+const domainOf = (url) => String(url ?? "").replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[/?#]/)[0];
+const proUrl = (p, lang) => `${SITE}${PT[lang].pro}${p.slug}/`;
+const monogramOf = (name) => {
+  const w = String(name).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  return !w.length ? "?" : w.length === 1 ? w[0].slice(0, 2).toUpperCase() : w.slice(0, 3).map((x) => x[0]).join("").toUpperCase();
+};
+
+function proDates(events, lang) {
+  const t = PT[lang];
+  const loc = lang === "fr" ? "fr-FR" : "en-GB";
+  return events.map((e) => {
+    const d = new Date(e.starts_at);
+    const a = d.toLocaleDateString(loc, { weekday: "short", timeZone: "Europe/Paris" }).replace(".", "").toUpperCase();
+    const m = d.toLocaleDateString(loc, { month: "short", timeZone: "Europe/Paris" }).replace(".", "").toUpperCase();
+    const day = d.toLocaleDateString(loc, { day: "numeric", timeZone: "Europe/Paris" });
+    const time = e.all_day ? t.allDay : d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+    const where = [time, e.place_name ?? e.city].filter(Boolean).join(" · ");
+    const title = e.url ? `<a href="${esc(e.url)}" rel="nofollow noopener" target="_blank" data-track="click">${esc(e.title)}</a>` : esc(e.title);
+    return `<div class="pdate"><div class="pdb"><span class="a">${a}</span><span class="d">${day}</span><span class="m">${m}</span></div><div><div class="t">${title}</div><div class="s">${esc(where)}</div></div></div>`;
+  }).join("");
+}
+
+function proPage(p, events, lang) {
+  const t = PT[lang];
+  const key = tradeKey(p.tag);
+  const trade = TRADES[key];
+  const tradeLabel = trade[lang];
+  const booking = key === "camp" || key === "coach";
+  const place = [p.city, p.country].filter(Boolean).join(", ");
+  const insta = p.instagram ? `https://instagram.com/${String(p.instagram).replace(/^@/, "")}` : null;
+  const maps = p.lat != null && p.lng != null ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : null;
+  // The member offer's code is for the app's members: masked here.
+  const offer = p.member_offer ? String(p.member_offer).replace(/\b[A-Z0-9]{4,}\b/g, "•••") : null;
+  const logo = p.avatar_url
+    ? `<div class="plogo"><img src="${esc(p.avatar_url)}" alt="${esc(p.name)}"></div>`
+    : `<div class="plogo" style="background:${trade.bg};color:${trade.fg}">${esc(monogramOf(p.name))}</div>`;
+  const services = (p.prestations ?? []).map((s) => `<span class="pchip">${esc(s)}</span>`).join("");
+  const spots = (p.spots ?? []).map((s) => `<span class="pchip pspot">${esc(s.name)}</span>`).join("");
+
+  const body = `
+    <section class="phero">
+      <img class="wm" src="/assets/blog/flo-white.png" alt="">
+      <div class="wrap">
+        <div class="in">
+          ${logo}
+          <div>
+            <div class="peye">${esc(t.eyebrow)}</div>
+            <h1>${esc(p.name)}</h1>
+            <div class="ppills">
+              <span class="ppill" style="background:${trade.bg};color:${trade.fg}">${esc(tradeLabel)}</span>
+              ${p.founding ? `<span class="ppill pfound">${esc(t.founding)}</span>` : ""}
+              ${place ? `<span class="pcity">${esc(place)}</span>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="pacts">
+          ${p.website_url ? `<a class="pbtn main" href="${esc(p.website_url)}" rel="noopener" target="_blank" data-track="click">${esc(booking ? t.book : t.visit)} ${esc(domainOf(p.website_url))}</a>` : ""}
+          ${insta ? `<a class="pbtn ghost" href="${esc(insta)}" rel="noopener" target="_blank" data-track="click">${esc(t.instagram)}</a>` : ""}
+          ${maps ? `<a class="pbtn ghost" href="${esc(maps)}" rel="noopener" target="_blank">${esc(t.directions)}</a>` : ""}
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="pbody">
+        <div class="pcol">
+          ${p.description || services ? `<section class="pcard"><h2><img src="/assets/blog/sun-teal.png" alt="">${esc(t.about)}</h2>${p.description ? `<p>${esc(p.description)}</p>` : ""}${services ? `<div class="pchips">${services}</div>` : ""}</section>` : ""}
+          ${events.length ? `<section class="pcard"><h2><img src="/assets/blog/sun-teal.png" alt="">${esc(t.dates)}</h2>${proDates(events, lang)}</section>` : ""}
+        </div>
+        <div class="pcol">
+          ${offer ? `<section class="pcard poffer"><img src="/assets/blog/sun-orange.svg" alt=""><div><div class="k">${esc(t.offer)}</div><div class="v">${esc(offer)}</div><div class="h">${esc(t.offerCode)}</div></div></section>` : ""}
+          ${spots ? `<section class="pcard"><h2><img src="/assets/blog/sun-teal.png" alt="">${esc(t.spots)}</h2><div class="pchips" style="margin-top:0">${spots}</div></section>` : ""}
+        </div>
+      </div>
+      <aside class="band">
+        <img class="wm" src="/assets/blog/flo-white.png" alt="" loading="lazy">
+        <div><h2>${esc(t.appTitle)}</h2><p>${esc(t.appText)}</p></div>
+        <a class="btn" href="/app/">${esc(t.appButton)}</a>
+      </aside>
+    </div>`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": key === "shop" ? "Store" : key === "coach" ? "SportsActivityLocation" : key === "camp" ? "LodgingBusiness" : "LocalBusiness",
+    name: p.name,
+    url: proUrl(p, lang),
+    ...(p.description ? { description: p.description } : {}),
+    ...(p.avatar_url ? { image: p.avatar_url } : {}),
+    ...(p.city ? { address: { "@type": "PostalAddress", addressLocality: p.city, ...(p.country ? { addressCountry: p.country } : {}) } } : {}),
+    ...(p.lat != null && p.lng != null ? { geo: { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng } } : {}),
+    sameAs: [p.website_url, insta].filter(Boolean),
+  };
+
+  // Counts a view, and a click on the pro's own links. Nothing is stored in
+  // the browser; the database keeps a count per listing and day, no visitor.
+  const script = `<script>
+  (function(){var U=${JSON.stringify(URL_)},K=${JSON.stringify(KEY)},ID=${JSON.stringify(p.id)};
+  var src=/[?&]src=share\\b/.test(location.search)?"share_link":"site";
+  function track(kind){try{fetch(U+"/rest/v1/rpc/track_pro",{method:"POST",keepalive:true,headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_pros:[ID],p_kind:kind,p_source:src})});}catch(e){}}
+  track("view");
+  document.addEventListener("click",function(e){var a=e.target.closest("a[data-track]");if(a)track("click");});})();
+  </script>`;
+
+  return page({
+    lang,
+    title: `${p.name} · ${tradeLabel}${p.city ? `, ${p.city}` : ""} | Foamies Club`,
+    description: t.description(p, tradeLabel).trim().slice(0, 155),
+    canonical: proUrl(p, lang),
+    alternates: { en: proUrl(p, "en"), fr: proUrl(p, "fr") },
+    ogImage: p.avatar_url ?? `${SITE}/assets/share-${lang}.jpg`,
+    ogType: "profile",
+    jsonLd,
+    body,
+    current: null,
+    extraCss: PRO_CSS,
+    script,
+  });
+}
+
+async function rest(path, body) {
+  const res = await fetch(`${URL_}/rest/v1/${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+let pros = [];
+try {
+  const slugs = await rest("pros?select=slug&visible=eq.true&slug=not.is.null&order=slug");
+  for (const { slug } of slugs) {
+    const p = await rest("rpc/pro_public", { p_slug: slug });
+    if (!p || !p.slug) continue;
+    const events = await rest("rpc/events_public_for_pro", { p_slug: slug }).catch(() => []);
+    pros.push({ p, events: Array.isArray(events) ? events : [] });
+  }
+} catch (e) {
+  // A database without the pro directory yet (phase97 not run): the pro pages
+  // are left as they are, the blog above is already written.
+  console.error(`pros: skipped (${e.message})`);
+  process.exit(0);
+}
+
+for (const lang of ["en", "fr"]) {
+  const dir = lang === "fr" ? "fr/pro" : "pro";
+  rmSync(join(OUT, dir), { recursive: true, force: true });
+  for (const { p, events } of pros) write(`${dir}/${p.slug}/index.html`, proPage(p, events, lang));
+}
+
+// The pros' part of the sitemap, between their own markers.
+const PRO_START = "  <!-- pros:start -->";
+const PRO_END = "  <!-- pros:end -->";
+let sm2 = readFileSync(join(OUT, "sitemap.xml"), "utf8");
+if (!sm2.includes(PRO_START)) sm2 = sm2.replace("</urlset>", `${PRO_START}\n${PRO_END}\n</urlset>`);
+const proBlock = pros.flatMap(({ p }) => ["en", "fr"].map((lang) => `  <url>
+    <loc>${proUrl(p, lang)}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="${proUrl(p, "en")}"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="${proUrl(p, "fr")}"/>
+  </url>`)).join("\n");
+sm2 = sm2.replace(new RegExp(`${PRO_START}[\\s\\S]*?${PRO_END}`), `${PRO_START}\n${proBlock}${proBlock ? "\n" : ""}${PRO_END}`);
+write("sitemap.xml", sm2);
+console.log(`pros: ${pros.length} listing(s) → ${OUT}`);
