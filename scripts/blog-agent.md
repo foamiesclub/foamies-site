@@ -19,6 +19,11 @@ helps the reader (finding people to surf with, logging sessions to see your
 progress). Never as an ad, never in every paragraph. The page already ends with
 a "Get Foamies" box: do not add your own call to action at the end.
 
+**Name it "Foamies Club" in the article text, in French and in English**
+("Sur Foamies Club, tu peux…", "On Foamies Club, you can…"), never plain
+"Foamies" (decided on 10/12/2026). Links and the address foamiesclub.com stay
+as they are.
+
 ## Style
 
 - **French: tutoiement**, warm, simple, concrete. Like a surfer friend who knows
