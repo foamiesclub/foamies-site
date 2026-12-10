@@ -26,7 +26,7 @@ export const COMMON = {
       { t: "You follow your numbers", d: "Anytime, week by week, you see how many surfers viewed your listing, clicked through to your site and messaged you." },
     ],
     founderEyebrow: "Founding Pro",
-    founderTitle: "Free until the end of April 2027, no strings attached",
+    founderTitle: "Free during the launch, no strings attached",
     founderText: "The first pros keep the Founding Pro status. No commission during the launch. If a paid plan ever comes, we will tell you at least a month before.",
     formName: "Business name",
     formCategory: "What you do",
@@ -66,7 +66,7 @@ export const COMMON = {
       { t: "Vous suivez vos chiffres", d: "À tout moment, semaine par semaine, vous voyez combien de surfeurs ont vu votre fiche, cliqué vers votre site et vous ont écrit." },
     ],
     founderEyebrow: "Pro fondateur",
-    founderTitle: "Gratuit jusqu'à fin avril 2027, sans engagement",
+    founderTitle: "Gratuit pendant le lancement, sans engagement",
     founderText: "Les premiers pros gardent le statut de Pro fondateur. Aucune commission pendant le lancement. Si une offre payante arrive un jour, on vous prévient au moins un mois avant.",
     formName: "Nom de votre activité",
     formCategory: "Votre métier",
@@ -92,11 +92,11 @@ export const COMMON = {
 // The answers every trade shares (added after each trade's own questions).
 export const SHARED_FAQ = {
   en: [
-    { q: "How much does it cost?", a: "Nothing until the end of April 2027 for Founding Pros, with no commitment. If a paid plan ever comes, we will tell you at least a month before." },
+    { q: "How much does it cost?", a: "Nothing during the launch for Founding Pros, with no commitment. If a paid plan ever comes, we will tell you at least a month before." },
     { q: "Do I need the app?", a: "No. You manage your listing from your pro space, on a computer or a phone. Your listing also has its own page on foamiesclub.com." },
   ],
   fr: [
-    { q: "Combien ça coûte ?", a: "Rien jusqu'à fin avril 2027 pour les Pros fondateurs, sans engagement. Si une offre payante arrive un jour, on vous prévient au moins un mois avant." },
+    { q: "Combien ça coûte ?", a: "Rien pendant le lancement pour les Pros fondateurs, sans engagement. Si une offre payante arrive un jour, on vous prévient au moins un mois avant." },
     { q: "Faut-il avoir l'app ?", a: "Non. Vous gérez votre fiche depuis votre espace pro, sur ordinateur ou téléphone. Votre fiche a aussi sa propre page sur foamiesclub.com." },
   ],
 };
