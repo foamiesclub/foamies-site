@@ -47,7 +47,11 @@ jobs:
       - name: Commit if the blog changed
         id: commit
         run: |
-          git add blog fr/blog pro fr/pro sitemap.xml index.html fr/index.html
+          # pro/ only exists once a listing is published: skip a path that
+          # neither exists nor is tracked, or git add stops the whole step.
+          for p in blog fr/blog pro fr/pro sitemap.xml index.html fr/index.html; do
+            if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo "Nothing changed."
             echo "changed=false" >> "$GITHUB_OUTPUT"
