@@ -65,6 +65,9 @@
         category: document.getElementById("pro-category").value,
         email: email,
         lang: lang,
+        city: document.getElementById("pro-city").value.trim(),
+        link: document.getElementById("pro-link").value.trim(),
+        page: location.pathname,
       }),
     }).catch(function () {});
     document.getElementById("pro-form").hidden = true;

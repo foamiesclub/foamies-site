@@ -34,7 +34,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/quicksand-latin.woff2" crossorigin>
   <link rel="stylesheet" href="/assets/home.css?v=20261106b">
   <script src="/assets/consent.js" defer></script>
-  <script src="/assets/home.js?v=20261106" defer></script>
+  <script src="/assets/home.js?v=20261220" defer></script>
 </head>
 <body>
 <div class="fm-root" style="width:100%;background:#fff;font-family:'Quicksand',sans-serif;color:#0D3D47;">
@@ -112,7 +112,7 @@
         <div style="margin-bottom:22px;"><span class="fm-badge" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#C43A08;padding:7px 15px 7px 12px;border-radius:999px;font:700 13px 'Quicksand';letter-spacing:.14em;text-transform:uppercase;"><img width="359" height="335" src="../assets/sun.png" alt="" class="fm-sun" style="height:18px;width:auto;">Pour les pros du surf</span></div>
         <h2 style="margin:0;font:700 38px 'Fjalla One','Fredoka',sans-serif;color:#0D3D47;max-width:460px;">Vous avez un surfcamp ou une guesthouse, coachez, shapez des planches ou shootez le line-up ?</h2>
         <p style="margin:18px 0 18px;font:500 18px/1.6 'Quicksand';color:#5a7077;max-width:460px;text-align:justify;">Foamies Club, c'est aussi un annuaire des pros et adresses qui font vivre chaque destination : surfcamps, guesthouses, coachs, shapers, photographes, shops… bref, tout ce qui rend le surf meilleur. Votre fiche apparaît sur la carte et sur les spots du coin, les surfeurs vous écrivent, et vous publiez vos événements.</p>
-        <p style="margin:0 0 24px;font:700 16px/1.5 'Quicksand';color:#0D3D47;max-width:460px;text-align:justify;">Gratuit pendant le lancement, sans engagement. <a href="/fr/pour-les-pros/" style="color:#C43A08;white-space:nowrap;">Voir ce que Foamies Club apporte aux pros</a></p>
+        <p style="margin:0 0 24px;font:700 16px/1.5 'Quicksand';color:#0D3D47;max-width:460px;text-align:left;">Gratuit pendant le lancement, sans engagement. <a href="/fr/pour-les-pros/" style="color:#C43A08;white-space:nowrap;">Voir ce que Foamies Club apporte aux pros</a></p>
         <div style="display:flex;gap:9px;flex-wrap:wrap;">
           <span style="background:#fff;color:#0D3D47;border:1px solid #e4ddcd;border-radius:999px;padding:7px 14px;font:600 13px 'Quicksand';">Surfcamps</span>
           <span style="background:#fff;color:#0D3D47;border:1px solid #e4ddcd;border-radius:999px;padding:7px 14px;font:600 13px 'Quicksand';">Coachs</span>
@@ -128,7 +128,11 @@
             <label for="pro-business" style="display:block;font:600 13px 'Quicksand';color:#0D3D47;margin-bottom:7px;">Nom de l'activité</label>
             <input id="pro-business" type="text" placeholder="ex. Sunset Surfcamp" style="width:100%;border:1.5px solid #d9dedc;border-radius:12px;padding:13px 15px;font:500 15px 'Quicksand';color:#0D3D47;margin-bottom:16px;outline:none;">
             <label for="pro-category" style="display:block;font:600 13px 'Quicksand';color:#0D3D47;margin-bottom:7px;">Ce que vous faites</label>
-            <select id="pro-category" style="width:100%;border:1.5px solid #d9dedc;border-radius:12px;padding:13px 15px;font:500 15px 'Quicksand';color:#0D3D47;margin-bottom:16px;outline:none;background:#fff;"><option>Surfcamp</option><option>École de surf / coaching</option><option>Shaper de planches</option><option>Photographe / vidéaste</option><option>Boutique de surf</option><option>Organisateur d'événements</option><option>Autre</option></select>
+            <select id="pro-category" style="width:100%;border:1.5px solid #d9dedc;border-radius:12px;padding:13px 15px;font:500 15px 'Quicksand';color:#0D3D47;margin-bottom:16px;outline:none;background:#fff;"><option>École de surf / coaching</option><option>Surfcamp</option><option>Photographe / vidéaste</option><option>Shaper de planches</option><option>Boutique de surf</option><option>Autre</option></select>
+            <label for="pro-city" style="display:block;font:600 13px 'Quicksand';color:#0D3D47;margin-bottom:7px;">Ville et pays</label>
+            <input id="pro-city" type="text" autocomplete="address-level2" placeholder="ex. Hossegor, France" style="width:100%;border:1.5px solid #d9dedc;border-radius:12px;padding:13px 15px;font:500 15px 'Quicksand';color:#0D3D47;margin-bottom:16px;outline:none;">
+            <label for="pro-link" style="display:block;font:600 13px 'Quicksand';color:#0D3D47;margin-bottom:7px;">Instagram ou site</label>
+            <input id="pro-link" type="text" inputmode="url" placeholder="@votreactivite ou votresite.com" style="width:100%;border:1.5px solid #d9dedc;border-radius:12px;padding:13px 15px;font:500 15px 'Quicksand';color:#0D3D47;margin-bottom:16px;outline:none;">
             <label for="pro-email" style="display:block;font:600 13px 'Quicksand';color:#0D3D47;margin-bottom:7px;">E-mail</label>
             <input id="pro-email" type="email" placeholder="vous@entreprise.com" style="width:100%;border:1.5px solid #d9dedc;border-radius:12px;padding:13px 15px;font:500 15px 'Quicksand';color:#0D3D47;margin-bottom:18px;outline:none;">
             <div id="pro-error" style="display:none;margin-bottom:12px;font:600 13px 'Quicksand';color:#c0392b;"></div><button id="pro-submit" style="width:100%;background:#0D3D47;color:#fff;border:none;border-radius:12px;padding:15px;font:700 16px 'Quicksand';cursor:pointer;">Demander un référencement</button>
