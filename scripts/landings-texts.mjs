@@ -17,7 +17,7 @@ export const COMMON = {
     navApp: "Download the app",
     crumbHome: "Home",
     crumbHub: "For pros",
-    freeBadge: "Free for Founding Pros",
+    freeBadge: "Free during the launch",
     stepsEyebrow: "How it works",
     stepsTitle: "We set up your listing, you just publish it",
     steps: [
@@ -25,9 +25,9 @@ export const COMMON = {
       { t: "You check it and publish", d: "You get a link to your pro space. Change anything you like, add your logo, then publish." },
       { t: "You follow your numbers", d: "Anytime, week by week, you see how many surfers viewed your listing, clicked through to your site and messaged you." },
     ],
-    founderEyebrow: "Founding Pro",
+    founderEyebrow: "Launch offer",
     founderTitle: "Free during the launch, no strings attached",
-    founderText: "The first pros keep the Founding Pro status. No commission during the launch. If a paid plan ever comes, we will tell you at least a month before.",
+    founderText: "No commission during the launch, no commitment. If a paid plan ever comes, we will tell you at least a month before.",
     formName: "Business name",
     formCategory: "What you do",
     formCity: "Town and country",
@@ -57,7 +57,7 @@ export const COMMON = {
     navApp: "Télécharger l'app",
     crumbHome: "Accueil",
     crumbHub: "Pour les pros",
-    freeBadge: "Gratuit pour les Pros fondateurs",
+    freeBadge: "Gratuit pendant le lancement",
     stepsEyebrow: "Comment ça marche",
     stepsTitle: "On prépare votre fiche, vous n'avez qu'à publier",
     steps: [
@@ -65,9 +65,9 @@ export const COMMON = {
       { t: "Vous vérifiez et publiez", d: "Vous recevez un lien vers votre espace pro. Vous corrigez ce que vous voulez, ajoutez votre logo et publiez." },
       { t: "Vous suivez vos chiffres", d: "À tout moment, semaine par semaine, vous voyez combien de surfeurs ont vu votre fiche, cliqué vers votre site et vous ont écrit." },
     ],
-    founderEyebrow: "Pro fondateur",
+    founderEyebrow: "Offre de lancement",
     founderTitle: "Gratuit pendant le lancement, sans engagement",
-    founderText: "Les premiers pros gardent le statut de Pro fondateur. Aucune commission pendant le lancement. Si une offre payante arrive un jour, on vous prévient au moins un mois avant.",
+    founderText: "Aucune commission pendant le lancement, sans engagement. Si une offre payante arrive un jour, on vous prévient au moins un mois avant.",
     formName: "Nom de votre activité",
     formCategory: "Votre métier",
     formCity: "Ville et pays",
@@ -92,11 +92,11 @@ export const COMMON = {
 // The answers every trade shares (added after each trade's own questions).
 export const SHARED_FAQ = {
   en: [
-    { q: "How much does it cost?", a: "Nothing during the launch for Founding Pros, with no commitment. If a paid plan ever comes, we will tell you at least a month before." },
+    { q: "How much does it cost?", a: "Nothing during the launch, with no commitment. If a paid plan ever comes, we will tell you at least a month before." },
     { q: "Do I need the app?", a: "No. You manage your listing from your pro space, on a computer or a phone. Your listing also has its own page on foamiesclub.com." },
   ],
   fr: [
-    { q: "Combien ça coûte ?", a: "Rien pendant le lancement pour les Pros fondateurs, sans engagement. Si une offre payante arrive un jour, on vous prévient au moins un mois avant." },
+    { q: "Combien ça coûte ?", a: "Rien pendant le lancement, sans engagement. Si une offre payante arrive un jour, on vous prévient au moins un mois avant." },
     { q: "Faut-il avoir l'app ?", a: "Non. Vous gérez votre fiche depuis votre espace pro, sur ordinateur ou téléphone. Votre fiche a aussi sa propre page sur foamiesclub.com." },
   ],
 };

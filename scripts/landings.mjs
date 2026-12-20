@@ -90,7 +90,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdro
 .hero .txt{display:flex;flex-direction:column;gap:24px}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .hero .tags{display:flex;flex-wrap:wrap;gap:8px}
-.phone{justify-self:center;width:min(300px,100%);border-radius:36px;box-shadow:0 24px 60px rgba(13,61,71,.18);overflow:hidden;background:#fff}
+.phone{justify-self:center;width:min(300px,100%);height:auto;filter:drop-shadow(0 24px 40px rgba(13,61,71,.18))}
 /* sections */
 .sec{padding:88px 0}
 .head{display:flex;flex-direction:column;gap:12px;max-width:760px;margin-bottom:44px}
