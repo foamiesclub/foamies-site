@@ -3,6 +3,7 @@
 //
 //   for-pros/index.html               fr/pour-les-pros/index.html          the hub
 //   for-pros/<trade>/index.html       fr/pour-les-pros/<trade>/index.html  one page per trade
+//   find-surf-buddies/index.html      fr/trouver-des-potes-de-surf/index.html  for surfers (scripts/buddies-texts.mjs)
 //
 // and their part of sitemap.xml, between the landings:start / landings:end
 // markers (scripts/blog.mjs only rewrites its own markers, so both live
@@ -18,6 +19,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMMON, HUB, SHARED_FAQ, TRADES } from "./landings-texts.mjs";
+import { BUDDIES } from "./buddies-texts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://foamiesclub.com";
@@ -154,11 +156,12 @@ footer{background:#08403c;color:#bfe0e6}
 `.trim();
 
 // ---- pieces ----------------------------------------------------------------
-function header(lang, alternate) {
+// `current` is the menu link to underline: "pros" on the pro pages, nothing elsewhere.
+function header(lang, alternate, current = "pros") {
   const c = COMMON[lang];
   const links = [
     [`${c.home}#features`, c.navFeatures, false],
-    [c.hub, c.navPros, true],
+    [c.hub, c.navPros, current === "pros"],
     [`${c.home}#founders`, c.navFounders, false],
     [lang === "fr" ? "/fr/blog/" : "/blog/", "blog", false],
     [`${c.home}#faq`, "faq", false],
@@ -341,13 +344,25 @@ function page(lang, trade) {
   const body = trade
     ? [hero(lang, t, data.img, data.bg, trade), features(t), soon(t.soon), steps(lang), form(lang, t, path(lang, trade), false), faq(lang, faqItems), tradesGrid(lang, trade, c.othersTitle)]
     : [hero(lang, t, data.img, data.bg, null), tradesGrid(lang, null, t.tradesTitle), steps(lang), form(lang, t, path(lang, null), true), faq(lang, faqItems)];
+  return shell(lang, {
+    title: t.title, description: t.description, url, alt,
+    ld: jsonLd(lang, t, trade, url, faqItems),
+    top: header(lang, path(other, trade)),
+    body: body.filter(Boolean).join("\n"),
+  });
+}
+
+// What every page has around its content: the <head>, the header, the footer, the script.
+function shell(lang, { title, description, url, alt, ld, top, body, css = "" }) {
+  const c = COMMON[lang];
+  const other = lang === "en" ? "fr" : "en";
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(t.title)}</title>
-  <meta name="description" content="${esc(t.description)}">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="${url}">
   <link rel="alternate" hreflang="en" href="${alt.en}">
@@ -362,25 +377,25 @@ function page(lang, trade) {
   <meta property="og:locale" content="${c.locale}">
   <meta property="og:locale:alternate" content="${COMMON[other].locale}">
   <meta property="og:url" content="${url}">
-  <meta property="og:title" content="${esc(t.title)}">
-  <meta property="og:description" content="${esc(t.description)}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
   <meta property="og:image" content="${SITE}/assets/share-${lang}.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(t.title)}">
-  <meta name="twitter:description" content="${esc(t.description)}">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${SITE}/assets/share-${lang}.jpg">
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/fjalla-one-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/quicksand-latin.woff2" crossorigin>
-  <script type="application/ld+json">${JSON.stringify(jsonLd(lang, t, trade, url, faqItems)).replace(/</g, "\\u003c")}</script>
-  <style>${CSS}</style>
+  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+  <style>${CSS}${css}</style>
   <script src="/assets/consent.js" defer></script>
 </head>
 <body>
-${header(lang, path(other, trade))}
+${top}
 <main>
-${body.filter(Boolean).join("\n")}
+${body}
 </main>
 <footer>
   <div class="foot">
@@ -394,11 +409,141 @@ ${SCRIPT}
 `;
 }
 
+// ---- the "find surf buddies" page ---------------------------------------------
+// One page for surfers (not pros), in the same look: texts in buddies-texts.mjs.
+// Its few extra styles, added after CSS on this page only.
+const BUDDIES_CSS = `
+.stores{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.stores a{display:inline-block}.stores img{width:auto;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.num{background:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.num strong{font:400 clamp(34px,4vw,46px)/1 'Fjalla One',sans-serif;color:#C43A08;white-space:nowrap}
+.num span{color:#3c5860;font-size:16px;font-weight:600}
+.yellow{background:#FFF3CC}.yellow .eyebrow{color:#A07000}
+.small{margin-top:18px;font-size:14px;color:#5a7077}
+.deep .center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;grid-column:1/-1}
+.center .stores{justify-content:center}
+@media(max-width:980px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.nums{grid-template-columns:minmax(0,1fr);gap:12px}.num{padding:18px 22px}}
+`.trim();
+
+function stores(t, size) {
+  const s = t.stores;
+  return `<div class="stores">
+        <a href="${esc(s.apple)}" target="_blank" rel="noopener noreferrer"><img src="/assets/${s.appleImg}" alt="${esc(t.storesAlt.apple)}" width="120" height="40" style="height:${size}px"></a>
+        <a href="${esc(s.google)}" target="_blank" rel="noopener noreferrer"><img src="/assets/${s.googleImg}" alt="${esc(t.storesAlt.google)}" width="646" height="250" style="${s.googleStyle}"></a>
+      </div>`;
+}
+
+function cards(items, cls = "card") {
+  return items.map((f, i) => `<div class="${cls}"><span class="n">0${i + 1}</span><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p></div>`).join("\n      ");
+}
+
+function buddiesBody(lang, t) {
+  const c = COMMON[lang];
+  return `<section class="hero" style="background:${BUDDIES.bg}">
+  <div class="wrap">
+    <div class="txt">
+      <nav class="crumbs" aria-label="${lang === "fr" ? "Fil d'Ariane" : "Breadcrumb"}"><a href="${c.home}">${esc(c.crumbHome)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(t.crumb)}</span></nav>
+      <div class="eyebrow">${esc(t.eyebrow)}</div>
+      <h1>${esc(t.h1)}</h1>
+      <p class="lead">${esc(t.lead)}</p>
+      ${stores(t, 54)}
+      <div class="tags">${t.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>
+    </div>
+    <img class="phone" src="/assets/${BUDDIES.img}_${lang}.webp?v=20261029" width="600" height="1219" alt="${esc(t.imgAlt)}" fetchpriority="high">
+  </div>
+</section>
+<section class="sec" id="why">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">${esc(t.problemEyebrow)}</div><h2>${esc(t.problemTitle)}</h2></div>
+    <div class="cards">
+      ${cards(t.problems)}
+    </div>
+  </div>
+</section>
+<section class="sec sky" id="features">
+  <div class="wrap">
+    <div class="head"><h2>${esc(t.featuresTitle)}</h2></div>
+    <div class="cards">
+      ${cards(t.features)}
+    </div>
+  </div>
+</section>
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">${esc(t.stepsEyebrow)}</div><h2>${esc(t.stepsTitle)}</h2></div>
+    <ol class="grid3" role="list" style="list-style:none">
+      ${t.steps.map((s, i) => `<li class="step"><span class="n" aria-hidden="true">${i + 1}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join("\n      ")}
+    </ol>
+  </div>
+</section>
+<section class="sec yellow" id="numbers">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">${esc(t.numbersEyebrow)}</div><h2>${esc(t.numbersTitle)}</h2></div>
+    <div class="nums">
+      ${t.numbers.map((x) => `<div class="num"><strong>${esc(x.n)}</strong><span>${esc(x.t)}</span></div>`).join("\n      ")}
+    </div>
+    <p class="small">${esc(t.numbersDate)}</p>
+  </div>
+</section>
+<section class="sec soon" id="not-dating">
+  <div class="wrap">
+    <div class="head" style="margin:0"><div class="eyebrow">${esc(t.datingEyebrow)}</div><h2>${esc(t.datingTitle)}</h2><p class="lead">${esc(t.datingText)}</p></div>
+    <ul>${t.datingPoints.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+  </div>
+</section>
+<section class="sec" id="read">
+  <div class="wrap">
+    <div class="head"><div class="eyebrow">${esc(t.readEyebrow)}</div><h2>${esc(t.readTitle)}</h2></div>
+    <div class="trades">
+      ${t.reads.map((x) => `<a class="trade" href="${x.href}"><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span><em>${esc(t.readMore)}</em></a>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+<section class="sec sky" id="faq">
+  <div class="wrap faq">
+    <div class="head"><h2>${esc(t.faqTitle)}</h2></div>
+    ${t.faq.map((q) => `<details><summary>${esc(q.q)}</summary><p>${esc(q.a)}</p></details>`).join("\n    ")}
+  </div>
+</section>
+<section class="sec deep" id="download">
+  <div class="wrap">
+    <div class="center">
+      <h2>${esc(t.ctaTitle)}</h2>
+      <p class="lead">${esc(t.ctaText)}</p>
+      ${stores(t, 54)}
+    </div>
+  </div>
+</section>`;
+}
+
+function buddiesPage(lang) {
+  const t = BUDDIES[lang];
+  const other = lang === "en" ? "fr" : "en";
+  const url = SITE + t.slug;
+  const alt = { en: SITE + BUDDIES.en.slug, fr: SITE + BUDDIES.fr.slug };
+  const c = COMMON[lang];
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": url, url, name: t.title, description: t.description, inLanguage: lang, isPartOf: { "@type": "WebSite", name: "Foamies Club", url: SITE + "/" }, publisher: { "@id": `${SITE}/#organization` }, about: { "@id": `${SITE}/#app` } },
+      { "@type": "BreadcrumbList", itemListElement: [{ name: c.crumbHome, item: SITE + c.home }, { name: t.crumb, item: url }].map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, item: x.item })) },
+      { "@type": "FAQPage", mainEntity: t.faq.map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })) },
+      { "@type": "MobileApplication", "@id": `${SITE}/#app`, name: "Foamies Club", url, description: t.description, operatingSystem: "iOS, Android", applicationCategory: "SportsApplication", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": `${SITE}/#organization` }, sameAs: ["https://apps.apple.com/app/id6788300215", "https://play.google.com/store/apps/details?id=com.foamiesclub.dev"] },
+      { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Foamies Club", url: SITE + "/", logo: `${SITE}/assets/logo.png`, sameAs: ["https://instagram.com/foamiesclub"] },
+    ],
+  };
+  return shell(lang, { title: t.title, description: t.description, url, alt, ld, top: header(lang, BUDDIES[other].slug, null), body: buddiesBody(lang, t), css: BUDDIES_CSS });
+}
+
 // ---- write -----------------------------------------------------------------
 for (const lang of LANGS) rmSync(join(ROOT, DIR[lang]), { recursive: true, force: true });
 const pages = [null, ...TRADES];
 for (const lang of LANGS) for (const trade of pages) write(join(path(lang, trade), "index.html"), page(lang, trade));
-console.log(`Wrote ${pages.length * LANGS.length} pages.`);
+for (const lang of LANGS) write(join(BUDDIES[lang].slug, "index.html"), buddiesPage(lang));
+console.log(`Wrote ${pages.length * LANGS.length + LANGS.length} pages.`);
 
 // ---- preview for the admin dashboard ------------------------------------------
 // `--admin <file>` also writes the 12 pages into a JSON file that the admin
@@ -454,6 +599,15 @@ if (ADMIN) {
     <xhtml:link rel="alternate" hreflang="fr" href="${SITE}${path("fr", trade)}"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${path("en", trade)}"/>
   </url>`));
+  for (const lang of LANGS) urls.push(`  <url>
+    <loc>${SITE}${BUDDIES[lang].slug}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${BUDDIES.en.slug}"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="${SITE}${BUDDIES.fr.slug}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${BUDDIES.en.slug}"/>
+  </url>`);
   const START = "  <!-- landings:start -->";
   const END = "  <!-- landings:end -->";
   const smPath = join(ROOT, "sitemap.xml");
