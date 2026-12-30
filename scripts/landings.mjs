@@ -119,6 +119,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdro
 .deep .lead{color:#bfe0e6}
 .deep .txt{display:flex;flex-direction:column;gap:20px}
 form{background:#fff;color:#0D3D47;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:16px}
+form[hidden]{display:none}
 form h3{font:700 21px 'Quicksand',sans-serif}
 label{display:flex;flex-direction:column;gap:6px;font:600 14px 'Quicksand',sans-serif}
 input,select{min-height:50px;border:1.5px solid #bfe0e6;border-radius:12px;padding:0 14px;font:500 16px 'Quicksand',sans-serif;color:#0D3D47;background:#fff;width:100%}
