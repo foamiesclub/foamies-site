@@ -864,7 +864,7 @@ const tradeKey = (tag) => TRADE_ALIASES[String(tag ?? "").trim().toLowerCase()] 
 
 const PT = {
   en: {
-    pro: "/pro/", eyebrow: "On Foamies Club", founding: "Founding pro", about: "About", spots: "Where",
+    pro: "/pro/", eyebrow: "On Foamies Club", about: "About", spots: "Where",
     dates: "Upcoming dates", offer: "Foamies Club offer", offerCode: "The code is in the Foamies Club app",
     book: "Book on", visit: "Visit", directions: "Directions", instagram: "Instagram",
     allDay: "All day", appTitle: "Message them from the app",
@@ -872,7 +872,7 @@ const PT = {
     appButton: "Download the app", description: (p, t) => `${p.name}, ${t} in ${p.city ?? "Foamies Club"}. ${p.description ?? ""}`,
   },
   fr: {
-    pro: "/fr/pro/", eyebrow: "Sur Foamies Club", founding: "Founding pro", about: "À propos", spots: "Où",
+    pro: "/fr/pro/", eyebrow: "Sur Foamies Club", about: "À propos", spots: "Où",
     dates: "Prochaines dates", offer: "Offre Foamies Club", offerCode: "Le code est dans l'app Foamies Club",
     book: "Réserver sur", visit: "Voir", directions: "Itinéraire", instagram: "Instagram",
     allDay: "Toute la journée", appTitle: "Écris-lui depuis l'app",
@@ -891,7 +891,6 @@ const PRO_CSS = `
 .phero h1{font:400 48px/1.05 'Fjalla One',sans-serif;color:#fff;margin:6px 0 12px}
 .ppills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ppill{border-radius:12px;padding:4px 11px;font:700 14px 'Quicksand',sans-serif}
-.pfound{background:rgba(255,255,255,.14);color:#FFCB47;font:400 13px 'Fjalla One',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .pcity{font:600 16px 'Quicksand';opacity:.85}
 .pacts{position:relative;display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .pbtn{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border-radius:16px;font:700 16px 'Quicksand',sans-serif}
@@ -966,7 +965,6 @@ function proPage(p, events, lang) {
             <h1>${esc(p.name)}</h1>
             <div class="ppills">
               <span class="ppill" style="background:${trade.bg};color:${trade.fg}">${esc(tradeLabel)}</span>
-              ${p.founding ? `<span class="ppill pfound">${esc(t.founding)}</span>` : ""}
               ${place ? `<span class="pcity">${esc(place)}</span>` : ""}
             </div>
           </div>
