@@ -2,7 +2,8 @@
 # and the pro listings' pages (/pro/<slug>/, /fr/pro/<slug>/) from the app's
 # pro directory.
 #
-# - every morning, so an article scheduled for a date goes live that day;
+# - every hour, so a pro's page exists soon after the listing is published and
+#   a scheduled article goes live on its day (GitHub often skips or delays runs);
 # - by hand: Actions › Blog › Run workflow;
 # - on demand from outside (repository_dispatch "blog"), for a future
 #   "Publish now" button in the dashboard.
@@ -13,7 +14,7 @@ name: Blog
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # 05:00 UTC = 7:00 in Paris in summer, 6:00 in winter
+    - cron: "17 * * * *"   # not at :00, when GitHub is busiest
   workflow_dispatch:
   repository_dispatch:
     types: [blog]
@@ -43,6 +44,7 @@ jobs:
       - run: npm ci
 
       - run: node scripts/blog.mjs
+        id: build
 
       - name: Commit if the blog changed
         id: commit
@@ -70,3 +72,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+      - name: Say so if the pro pages could not be updated
+        if: steps.build.outputs.pros_skipped == 'true'
+        run: |
+          echo "::error::The pro pages were not updated, see the log of blog.mjs."
+          exit 1

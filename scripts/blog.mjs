@@ -23,7 +23,7 @@
 // on the local server, every page is noindex and the sitemap is left alone.
 // Serve <dir> with the site's assets/ next to it to see the real look.
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
@@ -784,6 +784,13 @@ const posts = (await fetchPosts())
   .filter((p) => ["fr", "en"].every((l) => p[`title_${l}`] && p[`slug_${l}`] && p[`body_${l}`]))
   .sort((a, b) => new Date(when(b)) - new Date(when(a)));
 
+// An empty answer while the blog is online is a problem in the database, not
+// an empty blog: stop before erasing anything.
+if (!PREVIEW && !posts.length && existsSync(join(OUT, "blog"))) {
+  console.error("blog: no article received, the pages are left as they are.");
+  process.exit(1);
+}
+
 for (const lang of ["en", "fr"]) {
   const dir = lang === "fr" ? "fr/blog" : "blog";
   rmSync(join(OUT, dir), { recursive: true, force: true });
@@ -844,7 +851,7 @@ console.log(`blog: ${posts.length} article(s) → ${OUT}`);
 // listings. The content is plain HTML, like the blog; the only script counts
 // a view and the clicks on the pro's own links (track_pro, source « site », or
 // « share_link » when the link was shared from the pro space with ?src=share).
-// Rebuilt from scratch each time: a hidden listing disappears the next morning.
+// Rebuilt from scratch each time: a hidden listing disappears at the next run.
 // The listing's description and services are written in English in the app,
 // so they stay in English on the French page too.
 
@@ -1048,13 +1055,17 @@ try {
   for (const { slug } of slugs) {
     const p = await rest("rpc/pro_public", { p_slug: slug });
     if (!p || !p.slug) continue;
-    const events = await rest("rpc/events_public_for_pro", { p_slug: slug }).catch(() => []);
+    const events = await rest("rpc/events_public_for_pro", { p_slug: slug });
     pros.push({ p, events: Array.isArray(events) ? events : [] });
   }
+  // One listing can be hidden; several gone at once is a problem in the database.
+  const online = existsSync(join(OUT, "pro")) ? readdirSync(join(OUT, "pro")).length : 0;
+  if (!pros.length && online > 1) throw new Error(`no listing received, ${online} are online`);
 } catch (e) {
-  // A database without the pro directory yet (phase97 not run): the pro pages
-  // are left as they are, the blog above is already written.
+  // The pro pages are left as they are, the blog above is already written and
+  // still goes online; the workflow then ends in error, so that we know.
   console.error(`pros: skipped (${e.message})`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "pros_skipped=true\n");
   process.exit(0);
 }
 
