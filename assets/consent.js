@@ -45,6 +45,7 @@
 
   var gaLoaded = false;
   function loadAnalytics() {
+    window["ga-disable-" + GA_ID] = false;
     if (gaLoaded) return;
     gaLoaded = true;
     window.dataLayer = window.dataLayer || [];
@@ -59,8 +60,30 @@
     document.head.appendChild(s);
   }
 
+  // Counts the clicks towards the app: a link to /app/ or straight to a store.
+  // Google Analytics adds the page by itself, so « app_click » by page tells
+  // which article sends people to the app. Counted here, on the click, because
+  // on a phone /app/ jumps to the store before Analytics has time to load.
+  // Nothing is sent without consent. /app/ itself is skipped (the click that
+  // led there is already counted), and so are /avis/ and /note/, where people
+  // who already have the app go to the store to review it.
+  function trackAppClicks() {
+    if (/^\/(app|avis|note)(\/|$)/.test(location.pathname)) return;
+    document.addEventListener("click", function (e) {
+      if (!gaLoaded || readChoice() !== "granted") return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var toApp = a.hostname === location.hostname && /^\/app(\/|$)/.test(a.pathname);
+      var toStore = a.hostname === "apps.apple.com" || a.hostname === "play.google.com";
+      if (!toApp && !toStore) return;
+      window.gtag("event", "app_click", { link_url: a.href, transport_type: "beacon" });
+    });
+  }
+
   // Withdrawing consent: delete the cookies Google Analytics set on this domain.
+  // Analytics may already be running on this page: switch it off first.
   function clearAnalyticsCookies() {
+    window["ga-disable-" + GA_ID] = true;
     document.cookie.split(";").forEach(function (c) {
       var name = c.split("=")[0].trim();
       if (name === "_ga" || name.indexOf("_ga_") === 0) {
@@ -151,6 +174,7 @@
     if (choice === "granted") loadAnalytics();
     else if (choice !== "denied") showBanner();
     addFooterLink();
+    trackAppClicks();
   }
 
   // The home pages are a bundle that swaps the whole document for the real

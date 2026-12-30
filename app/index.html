@@ -28,19 +28,29 @@
       // ?s=… permet de distinguer les supports sans changer le QR code :
       // foamiesclub.com/app?s=planche. Le QR, lui, n'encode que l'adresse
       // courte — c'est tout l'intérêt d'être passé par le site.
-      var source = (location.search.match(/[?&]s=([\w-]{1,40})/) || [])[1];
+      // Les liens du blog arrivent avec ?s=blog-<adresse de l'article>.
+      var source = (location.search.match(/[?&]s=([\w-]{1,90})/) || [])[1];
+      var article = (source || '').match(/^blog-(.+)$/);
+      // La Play Console n'affiche que utm_source et utm_campaign : l'article va
+      // donc dans utm_campaign.
+      var utm = article
+        ? '&utm_source=blog&utm_medium=article&utm_campaign=' + article[1]
+        : '&utm_source=qr&utm_medium=sticker' + (source ? '&utm_content=' + source : '');
 
       if (isAndroid) {
-        var url = STORES.android +
-          '&utm_source=qr&utm_medium=sticker' +
-          (source ? '&utm_content=' + source : '');
-        location.replace(url);
+        location.replace(STORES.android + utm);
       } else if (isIOS) {
         // L'App Store ignore les utm_* : le suivi par campagne passerait par
         // pt/ct, qui demandent le jeton fournisseur d'App Store Connect.
         location.replace(STORES.ios);
       }
-      // Sinon : on laisse la page s'afficher, avec les deux liens.
+      // Sinon : on laisse la page s'afficher, avec les deux liens. Celui
+      // d'Android reprend la même étiquette.
+      else if (article) {
+        document.addEventListener('DOMContentLoaded', function () {
+          document.getElementById('android').href = STORES.android + utm;
+        });
+      }
     })();
   </script>
 

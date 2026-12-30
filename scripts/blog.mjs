@@ -57,7 +57,8 @@ const T = {
     ctaButton: "Plan my session", related: "Read next",
     navFeatures: "features", navPros: "for pros", navFounders: "founders", navApp: "Download the app",
     minRead: "min read", toc: "Contents", tocInline: "In this guide", share: "Share", copyLink: "Copy link", all: "All", featured: "Featured",
-    boxRetenir: "Key points", boxConseil: "Flo's tip", boxApp: "In the Foamies app", fromBlog: "From the blog", terms: "Terms of use", homeLink: "Home", rss: "RSS",
+    boxRetenir: "Key points", boxConseil: "Flo's tip", boxApp: "In the Foamies app",
+    buddiesUrl: "/find-surf-buddies/", buddiesTitle: "On Foamies Club", buddiesText: "Heading there solo? Find surfers near the spot.", buddiesButton: "Find surf buddies", fromBlog: "From the blog", terms: "Terms of use", homeLink: "Home", rss: "RSS",
   },
   fr: {
     home: "/fr/", blog: "/fr/blog/", lang: "fr", locale: "fr_FR",
@@ -70,7 +71,8 @@ const T = {
     ctaButton: "Planifier ma session", related: "À lire aussi",
     navFeatures: "fonctionnalités", navPros: "pour les pros", navFounders: "les fondatrices", navApp: "Télécharger l'app",
     minRead: "min de lecture", toc: "Sommaire", tocInline: "Au programme", share: "Partager", copyLink: "Copier le lien", all: "Tout", featured: "À la une",
-    boxRetenir: "À retenir", boxConseil: "Le conseil de Flo", boxApp: "Dans l'app Foamies", fromBlog: "Sur le blog", terms: "Conditions d'utilisation", homeLink: "Accueil", rss: "RSS",
+    boxRetenir: "À retenir", boxConseil: "Le conseil de Flo", boxApp: "Dans l'app Foamies",
+    buddiesUrl: "/fr/trouver-des-potes-de-surf/", buddiesTitle: "Sur Foamies Club", buddiesText: "Tu pars sans tes potes ? Trouve des surfeurs près du spot.", buddiesButton: "Trouver des potes de surf", fromBlog: "Sur le blog", terms: "Conditions d'utilisation", homeLink: "Accueil", rss: "RSS",
   },
 };
 
@@ -108,6 +110,8 @@ const FAMILY_OF = {
   "surf-maroc-meilleurs-spots-surf-trip": "spots",
   "surf-taghazout-spots-niveaux-conseils": "spots",
   "surf-portugal-hiver-peniche-ericeira": "spots",
+  "surf-canaries-hiver": "spots",
+  "ou-surfer-france-hiver": "spots",
   "combinaison-surf-temperature-eau": "guides",
   "comprendre-prevision-surf-houle-periode-vent": "guides",
   "surfer-seul-conseils-trouver-partenaires": "guides",
@@ -273,7 +277,7 @@ article td:first-child{font-weight:700;color:#08403c}
 .box-conseil img{position:absolute;right:-36px;top:50%;transform:translateY(-50%) rotate(-10deg);width:220px;margin:0;opacity:.22;pointer-events:none;-webkit-mask-image:linear-gradient(to left,#000 35%,transparent 95%);mask-image:linear-gradient(to left,#000 35%,transparent 95%)}
 .box-conseil>*:not(img){position:relative}
 .box-app{background:#08403c;color:#fff;border-radius:22px;padding:22px 26px;margin:22px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
-.box-app p{margin:0;font:400 24px/1.2 'Fjalla One';color:#fff}
+.box-app p{margin:0;text-align:left;hyphens:none;-webkit-hyphens:none;font:400 24px/1.2 'Fjalla One';color:#fff}
 .box-h{display:flex;align-items:center;gap:8px;font:400 14px 'Fjalla One';letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;color:#08403c}
 .box-h img{width:22px;margin:0}
 .box-conseil .box-h{color:#9c3812}.box-app .box-h{color:#FFCB47}
@@ -346,8 +350,11 @@ function header(lang, alternates, current = "blog") {
   </script>`;
 }
 
-function page({ lang, title, description, canonical, alternates, ogImage, ogType, jsonLd, body, noindex, current = "blog", extraCss = "", script = "" }) {
+function page({ lang, title, description, canonical, alternates, ogImage, ogType, jsonLd, body, noindex, current = "blog", extraCss = "", script = "", source = "" }) {
   const t = T[lang];
+  // `source` names the page in every link to the app (/app/?s=blog-<slug>), so
+  // the Play Store tells us which article sent someone (see app/index.html).
+  const named = (html) => (source ? html.replace(/href="(?:https:\/\/foamiesclub\.com)?\/app\/?"/g, `href="/app/?s=${source}"`) : html);
   const alt = alternates
     ? `<link rel="alternate" hreflang="en" href="${alternates.en}">
   <link rel="alternate" hreflang="fr" href="${alternates.fr}">
@@ -377,9 +384,9 @@ function page({ lang, title, description, canonical, alternates, ogImage, ogType
   <script src="/assets/consent.js" defer></script>
 </head>
 <body>
-  ${header(lang, alternates, current)}
+  ${named(header(lang, alternates, current))}
   <main>
-${body}
+${named(body)}
   </main>
   <footer>
     <div class="foot">
@@ -507,6 +514,19 @@ function renderBody(src, lang) {
   return { html, toc };
 }
 
+// In the « Spots & trips » articles: a box to the « find surf buddies » page,
+// before the middle ## heading. An article that already has its own [!app] box
+// keeps that one only.
+function withBuddiesBox(html, toc, lang) {
+  if (html.includes('class="box-app"')) return html;
+  const middle = toc[Math.floor(toc.length / 2)];
+  if (!middle) return html;
+  const t = T[lang];
+  const box = `<aside class="box-app"><div><div class="box-h">${esc(t.buddiesTitle)}</div><p>${esc(t.buddiesText)}</p></div><a class="btn" href="${t.buddiesUrl}">${esc(t.buddiesButton)}</a></aside>\n`;
+  const heading = `<h2 id="${middle.id}">`;
+  return html.replace(heading, () => box + heading);
+}
+
 function tocHtml(toc, lang) {
   if (toc.length < 2) return "";
   const items = toc.map((h, i) => `<li><a href="#${h.id}"><span>${String(i + 1).padStart(2, "0")}</span>${marked.parseInline(h.text, { async: false }).replace(/<[^>]+>/g, "")}</a></li>`).join("");
@@ -549,7 +569,8 @@ function articlePage(p, lang, posts) {
   const toc = rendered.toc;
   // Tables scroll inside a wrapper on small screens, so the table itself keeps
   // its full width and its teal header row never stops halfway (25/11).
-  const html = rendered.html.replace(/<table>/g, '<div class="tablewrap"><table>').replace(/<\/table>/g, "</table></div>");
+  const content = fam === "spots" ? withBuddiesBox(rendered.html, toc, lang) : rendered.html;
+  const html = content.replace(/<table>/g, '<div class="tablewrap"><table>').replace(/<\/table>/g, "</table></div>");
   const list = tocHtml(toc, lang);
   const share = `<a href="https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}" rel="noopener" target="_blank">WhatsApp</a><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${url}').then(()=>{this.textContent='✓'})">${esc(t.copyLink)}</button>`;
   const body = `    <div class="wrap">
@@ -591,6 +612,7 @@ function articlePage(p, lang, posts) {
     lang, title: `${title} | Foamies`, description, canonical: url,
     alternates: { en: postUrl(p, "en"), fr: postUrl(p, "fr") },
     ogImage: image, ogType: "article", jsonLd: [jsonLd, breadcrumb], body,
+    source: `blog-${p[`slug_${lang}`]}`,
   });
 }
 
@@ -644,6 +666,7 @@ function listPage(posts, lang, fam = null) {
     ogImage: `${SITE}/assets/share-${lang}.jpg`, ogType: "website",
     jsonLd: { "@context": "https://schema.org", "@type": "Blog", name: h1, url: canonical, inLanguage: lang },
     body,
+    source: `blog-list-${lang}`,
     // An empty blog (or family) is not worth indexing yet.
     noindex: shown.length === 0,
   });
