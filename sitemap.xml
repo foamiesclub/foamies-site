@@ -334,6 +334,20 @@
   </url>
   <!-- blog:end -->
   <!-- pros:start -->
+  <url>
+    <loc>https://foamiesclub.com/pro/metabeach-yangyang/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foamiesclub.com/pro/metabeach-yangyang/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foamiesclub.com/fr/pro/metabeach-yangyang/"/>
+  </url>
+  <url>
+    <loc>https://foamiesclub.com/fr/pro/metabeach-yangyang/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foamiesclub.com/pro/metabeach-yangyang/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://foamiesclub.com/fr/pro/metabeach-yangyang/"/>
+  </url>
   <!-- pros:end -->
   <!-- landings:start -->
   <url>
